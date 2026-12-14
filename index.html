@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Linh Kiện Pin Tháp Mười - WooCommerce Product Editor</title>
+  <style>
+    :root {
+      --wp-blue: #2271b1;
+      --wp-blue-hover: #135e96;
+      --wp-bg: #f0f0f1;
+      --wp-border: #dcdcde;
+      --wp-text: #1d2327;
+      --wp-text-muted: #50575e;
+      --header-h: 140px;
+      --btn-accent: #e11d48;
+      --btn-accent-bg: rgba(255, 255, 255, 0.85);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+      background-color: var(--wp-bg);
+      color: var(--wp-text);
+      font-size: 14px;
+      line-height: 1.5;
+      padding-bottom: 76px;
+    }
+
+    /* Gutenberg Header */
+    .editor-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-h);
+      background-color: #ffffff;
+      background-size: cover;
+      background-position: 50% 50%;
+      background-repeat: no-repeat;
+      border-bottom: 1px solid var(--wp-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 8px 12px;
+      transition: height 0.2s ease;
+      overflow: hidden;
+    }
+
+    .editor-header.unlocked-position {
+      position: relative;
+    }
+
+    .editor-header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.15) 60%, rgba(255,255,255,0) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .editor-header.has-bg::before {
+      background: linear-gradient(to top, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.05) 65%, rgba(0,0,0,0) 100%);
+    }
+
+    .header-left, .header-right {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .draggable-btn {
+      position: relative;
+      transition: transform 0.1s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+
+    body.admin-drag-mode .draggable-btn {
+      outline: 2px dashed #f59e0b;
+      cursor: move;
+      touch-action: none;
+    }
+
+    .wp-logo-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #16a34a;
+      color: #fff;
+      border: 2px solid #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
+
+    .hdr-btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 4px;
+      border: 1px solid var(--btn-accent);
+      background: var(--btn-accent-bg);
+      color: var(--btn-accent);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      backdrop-filter: blur(4px);
+    }
+
+    .hdr-btn:active {
+      transform: scale(0.97);
+    }
+
+    .hdr-btn-icon {
+      width: 34px;
+      padding: 0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      display: inline-block;
+    }
+
+    .status-dot.online {
+      background: #16a34a;
+    }
+
+    /* Main Dual-Pane Layout */
+    .editor-workspace {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 16px;
+      padding: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .editor-workspace {
+        grid-template-columns: 1fr;
+        padding: 10px;
+        gap: 12px;
+      }
+    }
+
+    .main-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-box {
+      background: #fff;
+      border: 1px solid var(--wp-border);
+      border-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+
+    .title-area {
+      padding: 18px 16px;
+    }
+
+    .product-title-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--wp-text);
+      background: transparent;
+      margin-bottom: 10px;
+    }
+
+    .product-title-input::placeholder {
+      color: #8c8f94;
+    }
+
+    .block-editor-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px dashed #e2e4e7;
+      padding-top: 10px;
+      color: #757575;
+      font-size: 13px;
+    }
+
+    .desc-textarea {
+      width: 100%;
+      min-height: 130px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      resize: vertical;
+      margin-top: 8px;
+      background: #fafafa;
+    }
+
+    .desc-textarea:focus {
+      outline: none;
+      border-color: var(--wp-blue);
+      background: #fff;
+    }
+
+    /* WooCommerce Product Data Metabox */
+    .metabox-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--wp-border);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #f9f9f9;
+      font-weight: 600;
+    }
+
+    .metabox-header select {
+      padding: 5px 8px;
+      border: 1px solid #8c8f94;
+      border-radius: 3px;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .metabox-tabs {
+      display: flex;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--wp-border);
+      background: #f6f7f7;
+    }
+
+    .tab-btn {
+      padding: 10px 14px;
+      border: none;
+      background: transparent;
+      border-bottom: 2px solid transparent;
+      color: var(--wp-blue);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--wp-text);
+      font-weight: 600;
+      border-bottom-color: var(--wp-blue);
+    }
+
+    .tab-panel {
+      display: none;
+      padding: 16px;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .form-row {
+      margin-bottom: 14px;
+    }
+
+    .form-row label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #8c8f94;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--wp-blue);
+      box-shadow: 0 0 0 1px var(--wp-blue);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Sidebar Column */
+    .sidebar-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sidebar-card-title {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--wp-border);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+    }
+
+    .sidebar-card-body {
+      padding: 12px 14px;
+    }
+
+    .image-dropzone {
+      border: 1px dashed #8c8f94;
+      border-radius: 4px;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      background: #fafafa;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .image-dropzone img {
+      max-width: 100%;
+      max-height: 180px;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+
+    .cat-list {
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .cat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tag-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag-chip {
+      background: #f0f0f1;
+      border: 1px solid #c3c4c7;
+      border-radius: 12px;
+      padding: 2px 10px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag-chip button {
+      border: none;
+      background: none;
+      color: #d63638;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    /* Fixed Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 95;
+      background: #ffffff;
+      border-top: 1px solid var(--wp-border);
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+
+    .bottom-btn {
+      padding: 9px 6px;
+      border: 1px solid #c3c4c7;
+      border-radius: 6px;
+      background: #f6f7f7;
+      color: var(--wp-text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .bottom-btn:active {
+      background: #e2e4e7;
+    }
+
+    .footer-credit {
+      text-align: center;
+      font-size: 12px;
+      color: var(--wp-text-muted);
+      padding: 16px 10px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    .modal-top {
+      background: #1d2327;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .modal-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--wp-border);
+      background: #f6f7f7;
+    }
+
+    .modal-tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      border-bottom: 2px solid transparent;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--wp-text-muted);
+      cursor: pointer;
+    }
+
+    .modal-tab-btn.active {
+      background: #fff;
+      color: var(--wp-blue);
+      border-bottom-color: var(--wp-blue);
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--wp-border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #f9f9f9;
+    }
+
+    .btn-primary {
+      background: var(--wp-blue);
+      color: #fff;
+      border: 1px solid var(--wp-blue);
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--wp-blue);
+      border: 1px solid var(--wp-blue);
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+
+    .alert-info {
+      background: #edfaef;
+      border: 1px solid #b8e6bf;
+      color: #1e4620;
+    }
+
+    .alert-error {
+      background: #fcf0f1;
+      border: 1px solid #f1aeb5;
+      color: #8a2424;
+    }
+
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--wp-border);
+      border-radius: 6px;
+      margin-bottom: 10px;
+      background: #fafafa;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .mini-chip {
+      padding: 5px 10px;
+      border: 1px solid #c3c4c7;
+      border-radius: 4px;
+      background: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .list-item-card {
+      border: 1px solid var(--wp-border);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1d2327;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      z-index: 999;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Gutenberg Top Header -->
+  <header id="editorHeader" class="editor-header">
+    <div class="header-left">
+      <button type="button" class="wp-logo-btn draggable-btn" data-btn-id="logo" onclick="resetNewProduct()" title="Sản phẩm mới">W</button>
+      <button type="button" class="hdr-btn hdr-btn-icon draggable-btn" data-btn-id="add" onclick="insertBlockTemplate()" title="Chèn mẫu mô tả pin">+</button>
+      <button type="button" class="hdr-btn hdr-btn-icon draggable-btn" data-btn-id="list" onclick="openProductsModal()" title="Danh sách sản phẩm">&#9776;</button>
+      <button type="button" class="hdr-btn draggable-btn" data-btn-id="conn" onclick="openSettingsModal('api')">
+        <span id="connDot" class="status-dot"></span>
+        <span id="connLabel">Kết nối</span>
+      </button>
+    </div>
+
+    <div class="header-right">
+      <button type="button" class="hdr-btn draggable-btn" data-btn-id="draft" onclick="saveLocalDraft()">Lưu nháp</button>
+      <button type="button" class="hdr-btn draggable-btn" data-btn-id="publish" onclick="publishProductToWoo()">Đăng</button>
+      <button type="button" class="hdr-btn hdr-btn-icon draggable-btn" data-btn-id="sidebar" onclick="scrollToSidebar()" title="Thanh bên">&#9707;</button>
+    </div>
+  </header>
+
+  <!-- Workspace -->
+  <main class="editor-workspace">
+    <!-- Left Column -->
+    <div class="main-column">
+      <div class="card-box title-area">
+        <input type="hidden" id="editingProductId" value="">
+        <input type="text" id="prodName" class="product-title-input" placeholder="Tên sản phẩm (VD: Cell Pin EVE 18650 25P 2500mAh...)">
+        <div class="block-editor-bar">
+          <span>Mô tả chi tiết sản phẩm (Hỗ trợ HTML / Gutenberg)</span>
+          <button type="button" class="mini-chip" onclick="insertBlockTemplate()">+ Mẫu thông số pin</button>
+        </div>
+        <textarea id="prodDesc" class="desc-textarea" placeholder="Nhập thông số kỹ thuật, nội trở, dòng xả, chế độ bảo hành..."></textarea>
+      </div>
+
+      <!-- Product Data Metabox -->
+      <div class="card-box">
+        <div class="metabox-header">
+          <span>Dữ liệu sản phẩm —</span>
+          <select id="prodType">
+            <option value="simple">Sản phẩm đơn giản</option>
+            <option value="variable">Sản phẩm có biến thể</option>
+            <option value="grouped">Sản phẩm nhóm</option>
+          </select>
+          <label style="font-weight:400; font-size:13px; display:inline-flex; align-items:center; gap:4px;">
+            <input type="checkbox" id="prodVirtual"> Ảo
+          </label>
+        </div>
+
+        <div class="metabox-tabs">
+          <button type="button" class="tab-btn active" onclick="switchProductTab('general', this)">&#128295; Cài đặt chung</button>
+          <button type="button" class="tab-btn" onclick="switchProductTab('inventory', this)">&#128230; Kiểm kê kho hàng</button>
+          <button type="button" class="tab-btn" onclick="switchProductTab('shipping', this)">&#128666; Giao hàng</button>
+          <button type="button" class="tab-btn" onclick="switchProductTab('attributes', this)">&#127991; Thuộc tính</button>
+        </div>
+
+        <!-- Tab: General -->
+        <div id="tab-general" class="tab-panel active">
+          <div class="grid-2">
+            <div class="form-row">
+              <label>Giá bán thường (&#8363;)</label>
+              <input type="number" id="regularPrice" class="form-control" placeholder="VD: 45000">
+            </div>
+            <div class="form-row">
+              <label>Giá khuyến mãi (&#8363;)</label>
+              <input type="number" id="salePrice" class="form-control" placeholder="VD: 39000">
+            </div>
+          </div>
+          <div class="form-row">
+            <label>Trạng thái thuế</label>
+            <select id="taxStatus" class="form-control">
+              <option value="taxable">Chịu thuế</option>
+              <option value="shipping">Chỉ giao hàng</option>
+              <option value="none">Không chịu thuế</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tab: Inventory -->
+        <div id="tab-inventory" class="tab-panel">
+          <div class="form-row">
+            <label>Mã sản phẩm (SKU)</label>
+            <input type="text" id="prodSku" class="form-control" placeholder="VD: PIN-EVE-25P">
+          </div>
+          <div class="form-row">
+            <label style="display:flex; align-items:center; gap:8px;">
+              <input type="checkbox" id="manageStock" checked> Quản lý kho hàng (theo dõi số lượng tồn)
+            </label>
+          </div>
+          <div class="grid-2">
+            <div class="form-row">
+              <label>Số lượng trong kho</label>
+              <input type="number" id="stockQty" class="form-control" value="100">
+            </div>
+            <div class="form-row">
+              <label>Trạng thái kho</label>
+              <select id="stockStatus" class="form-control">
+                <option value="instock">Còn hàng</option>
+                <option value="outofstock">Hết hàng</option>
+                <option value="onbackorder">Chờ hàng</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Shipping -->
+        <div id="tab-shipping" class="tab-panel">
+          <div class="form-row">
+            <label>Trọng lượng (kg)</label>
+            <input type="text" id="prodWeight" class="form-control" placeholder="VD: 0.045">
+          </div>
+          <div class="form-row">
+            <label>Kích thước (cm) — Dài &times; Rộng &times; Cao</label>
+            <div class="grid-3">
+              <input type="text" id="dimLength" class="form-control" placeholder="Dài">
+              <input type="text" id="dimWidth" class="form-control" placeholder="Rộng">
+              <input type="text" id="dimHeight" class="form-control" placeholder="Cao">
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Attributes -->
+        <div id="tab-attributes" class="tab-panel">
+          <div class="grid-2">
+            <div class="form-row">
+              <label>Tên thuộc tính (VD: Dung lượng, Điện áp)</label>
+              <input type="text" id="attrName" class="form-control" placeholder="Dung lượng">
+            </div>
+            <div class="form-row">
+              <label>Giá trị (cách nhau dấu |)</label>
+              <input type="text" id="attrValues" class="form-control" placeholder="2500mAh | 3000mAh | 5000mAh">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Short Description -->
+      <div class="card-box">
+        <div class="sidebar-card-title">Mô tả ngắn của sản phẩm</div>
+        <div class="sidebar-card-body">
+          <textarea id="prodShortDesc" class="desc-textarea" style="min-height:80px; margin-top:0;" placeholder="Tóm tắt ngắn gọn nổi bật hiển thị cạnh giá sản phẩm..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar Column -->
+    <aside id="sidebarColumn" class="sidebar-column">
+      <!-- Product Image -->
+      <div class="card-box">
+        <div class="sidebar-card-title">
+          <span>Ảnh sản phẩm</span>
+          <button type="button" class="mini-chip" onclick="clearProductImage()">Xóa</button>
+        </div>
+        <div class="sidebar-card-body">
+          <div class="image-dropzone" onclick="document.getElementById('prodImageFile').click()">
+            <img id="prodImagePreview" src="" alt="" style="display:none;">
+            <span id="prodImagePlaceholder" style="color:var(--wp-blue); text-decoration:underline;">Chạm để chọn ảnh từ máy</span>
+          </div>
+          <input type="file" id="prodImageFile" accept="image/*" style="display:none;" onchange="handleLocalImageSelect(event)">
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            <input type="text" id="prodImageUrl" class="form-control" placeholder="Hoặc dán URL ảnh..." oninput="previewImageUrl(this.value)">
+            <button type="button" class="mini-chip" onclick="clearProductImage()">&times;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Categories -->
+      <div class="card-box">
+        <div class="sidebar-card-title">
+          <span>Danh mục sản phẩm</span>
+          <a href="javascript:void(0)" onclick="syncCategoriesFromWoo()" style="font-size:12px; color:var(--wp-blue);">Đồng bộ</a>
+        </div>
+        <div class="sidebar-card-body">
+          <div id="categoryList" class="cat-list"></div>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="newCatInput" class="form-control" placeholder="Tên danh mục mới...">
+            <button type="button" class="btn-secondary" style="padding:6px 10px;" onclick="addNewCategory()">Thêm</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Tags -->
+      <div class="card-box">
+        <div class="sidebar-card-title">Thẻ sản phẩm</div>
+        <div class="sidebar-card-body">
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="tagInput" class="form-control" placeholder="VD: pin 18650, bms...">
+            <button type="button" class="btn-secondary" style="padding:6px 10px;" onclick="addProductTag()">Thêm</button>
+          </div>
+          <div id="tagChips" class="tag-chips"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="footer-credit">Copyright &copy; Mr. Nghi - Linh Kiện Pin Tháp Mười</div>
+
+  <!-- Bottom Action Bar -->
+  <nav class="bottom-nav">
+    <button type="button" class="bottom-btn" onclick="openSettingsModal('ui')">&#9881; Cài đặt</button>
+    <button type="button" class="bottom-btn" onclick="openDraftsModal()">&#8634; Bản nháp</button>
+    <button type="button" class="bottom-btn" onclick="openProductsModal()">&#128230; Sản phẩm</button>
+    <button type="button" class="bottom-btn" onclick="openExportModal()">&#8681; Xuất</button>
+  </nav>
+
+  <!-- Unified Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-top">
+        <span>&#9881; Cài đặt ứng dụng</span>
+        <button type="button" class="modal-close" onclick="closeModal('settingsModal')">&times;</button>
+      </div>
+      <div class="modal-tabs">
+        <button type="button" id="stab-ui" class="modal-tab-btn active" onclick="switchSettingsTab('ui')">&#128444; Hình nền &amp; Giao diện</button>
+        <button type="button" id="stab-api" class="modal-tab-btn" onclick="switchSettingsTab('api')">&#128268; Kết nối WooCommerce</button>
+      </div>
+
+      <!-- Settings Tab 1: UI & Header Background -->
+      <div id="spanel-ui" class="modal-body">
+        <div class="switch-row">
+          <div>
+            <strong>Khóa thanh tiêu đề</strong>
+            <div style="font-size:12px; color:#50575e;">Cố định thanh tiêu đề trên cùng khi cuộn</div>
+          </div>
+          <input type="checkbox" id="lockHeaderCheck" checked onchange="applyUiSettings()">
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <strong>Khóa hình nền &amp; giao diện</strong>
+            <div style="font-size:12px; color:#50575e;">Chống chạm nhầm làm đổi ảnh hoặc tọa độ</div>
+          </div>
+          <input type="checkbox" id="lockBgCheck" onchange="toggleBgLock()">
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <strong>Quyền Admin: Kéo thả di chuyển nút</strong>
+            <div style="font-size:12px; color:#50575e;">Chạm kéo các nút trên thanh tiêu đề tới vị trí bất kỳ</div>
+          </div>
+          <input type="checkbox" id="adminDragCheck" onchange="toggleAdminDragMode()">
+        </div>
+
+        <div id="bgControlsWrapper">
+          <div class="form-row">
+            <label>Ảnh nền thanh tiêu đề</label>
+            <div style="display:flex; gap:6px; margin-bottom:6px;">
+              <button type="button" class="btn-secondary" onclick="document.getElementById('headerBgFile').click()">Chọn ảnh từ máy</button>
+              <button type="button" class="mini-chip" onclick="resetHeaderBg()">Xóa ảnh nền</button>
+              <button type="button" class="mini-chip" onclick="resetButtonPositions()">Đặt lại vị trí nút</button>
+            </div>
+            <input type="file" id="headerBgFile" accept="image/*" style="display:none;" onchange="handleHeaderBgUpload(event)">
+            <input type="text" id="headerBgUrl" class="form-control" placeholder="Hoặc dán URL hình nền..." oninput="applyUiSettings()">
+          </div>
+
+          <div class="form-row">
+            <label>Chiều cao thanh tiêu đề: <span id="hdrHeightVal">140</span>px</label>
+            <input type="range" id="hdrHeightRange" min="70" max="240" value="140" style="width:100%;" oninput="applyUiSettings()">
+          </div>
+
+          <div class="grid-2">
+            <div class="form-row">
+              <label>Dời hình ngang (X): <span id="bgPosXVal">50</span>%</label>
+              <input type="range" id="bgPosXRange" min="0" max="100" value="50" style="width:100%;" oninput="applyUiSettings()">
+            </div>
+            <div class="form-row">
+              <label>Dời hình dọc (Y): <span id="bgPosYVal">50</span>%</label>
+              <input type="range" id="bgPosYRange" min="0" max="100" value="50" style="width:100%;" oninput="applyUiSettings()">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label>Canh nhanh vị trí hình nền</label>
+            <div class="chip-row">
+              <button type="button" class="mini-chip" onclick="setBgPos(50, 0)">Trên cùng</button>
+              <button type="button" class="mini-chip" onclick="setBgPos(50, 50)">Chính giữa</button>
+              <button type="button" class="mini-chip" onclick="setBgPos(50, 100)">Dưới cùng</button>
+              <button type="button" class="mini-chip" onclick="setBgPos(0, 50)">Trái</button>
+              <button type="button" class="mini-chip" onclick="setBgPos(100, 50)">Phải</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label>Màu nút thanh tiêu đề</label>
+            <div class="chip-row">
+              <button type="button" class="mini-chip" style="border-color:#e11d48; color:#e11d48;" onclick="setAccentTheme('#e11d48')">Hồng đỏ</button>
+              <button type="button" class="mini-chip" style="border-color:#d97706; color:#d97706;" onclick="setAccentTheme('#d97706')">Vàng nghệ</button>
+              <button type="button" class="mini-chip" style="border-color:#65a30d; color:#65a30d;" onclick="setAccentTheme('#65a30d')">Xanh nõn chuối</button>
+              <button type="button" class="mini-chip" style="border-color:#2271b1; color:#2271b1;" onclick="setAccentTheme('#2271b1')">Xanh WordPress</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Tab 2: WooCommerce REST API -->
+      <div id="spanel-api" class="modal-body" style="display:none;">
+        <div class="alert-box alert-info">
+          Vào <strong>WooCommerce &rarr; Cài đặt &rarr; Nâng cao &rarr; REST API &rarr; Thêm khóa</strong> (Quyền: <strong>Đọc/Ghi</strong>) để lấy Consumer Key và Consumer Secret.
+        </div>
+
+        <div class="form-row">
+          <label>URL Website WordPress</label>
+          <input type="url" id="wooUrl" class="form-control" value="https://linhkienpinthapmuoi.io.vn" placeholder="https://linhkienpinthapmuoi.io.vn">
+        </div>
+
+        <div class="form-row">
+          <label>Consumer Key (ck_...)</label>
+          <input type="text" id="wooCk" class="form-control" placeholder="ck_xxxxxxxxxxxxxxxxxxxxxxxx">
+        </div>
+
+        <div class="form-row">
+          <label>Consumer Secret (cs_...)</label>
+          <input type="password" id="wooCs" class="form-control" placeholder="cs_xxxxxxxxxxxxxxxxxxxxxxxx">
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <strong>Tự động dùng CORS Proxy khi bị chặn</strong>
+            <div style="font-size:12px; color:#50575e;">Giúp vượt lỗi Failed to fetch trên trình duyệt</div>
+          </div>
+          <input type="checkbox" id="useCorsProxy" checked>
+        </div>
+
+        <div id="apiStatusBox" class="alert-box" style="display:none;"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btnTestConn" class="btn-secondary" style="display:none;" onclick="testWooConnection()">Kiểm tra kết nối</button>
+        <button type="button" class="btn-primary" onclick="saveAllSettings()">Lưu cài đặt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drafts Modal -->
+  <div id="draftsModal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-top">
+        <span>&#8634; Bản nháp đã lưu trên máy</span>
+        <button type="button" class="modal-close" onclick="closeModal('draftsModal')">&times;</button>
+      </div>
+      <div id="draftsListContainer" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('draftsModal')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Products Modal -->
+  <div id="productsModal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-top">
+        <span>&#128230; Sản phẩm từ WooCommerce</span>
+        <button type="button" class="modal-close" onclick="closeModal('productsModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:6px; margin-bottom:12px;">
+          <input type="text" id="searchWooInput" class="form-control" placeholder="Tìm tên sản phẩm hoặc SKU...">
+          <button type="button" class="btn-primary" onclick="fetchWooProducts()">Tải danh sách</button>
+        </div>
+        <div id="wooProductsContainer"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('productsModal')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="exportModal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-top">
+        <span>&#8681; Xuất dữ liệu &amp; Mã nguồn</span>
+        <button type="button" class="modal-close" onclick="closeModal('exportModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom:12px; color:#50575e;">Chọn định dạng bạn muốn xuất cho sản phẩm hiện tại hoặc tải toàn bộ ứng dụng về máy:</p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button type="button" class="btn-primary" onclick="exportProductCSV()">Xuất file CSV (Chuẩn nhập WooCommerce)</button>
+          <button type="button" class="btn-secondary" onclick="exportProductJSON()">Xuất file JSON (Dữ liệu chi tiết)</button>
+          <button type="button" class="btn-secondary" onclick="downloadStandaloneHTML()">Tải file ứng dụng HTML chạy độc lập</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('exportModal')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      API: 'lkptm_woo_api_v1',
+      UI: 'lkptm_ui_cfg_v1',
+      DRAFTS: 'lkptm_drafts_v1',
+      CATS: 'lkptm_cats_v1',
+      BTN_POS: 'lkptm_btn_pos_v1'
+    };
+
+    const DEFAULT_CATEGORIES = [
+      { id: 1, name: 'Chưa phân loại' },
+      { id: 2, name: 'Cell Pin Lithium 18650 / 21700' },
+      { id: 3, name: 'Mạch Bảo Vệ Pin (BMS)' },
+      { id: 4, name: 'Kẽm Hàn & Phụ Kiện Đóng Pin' },
+      { id: 5, name: 'Vỏ Pin & Đế Chuyển' },
+      { id: 6, name: 'Sạc Pin & Máy Hàn Cell' }
+    ];
+
+    let appState = {
+      tags: [],
+      categories: [],
+      selectedCatIds: [],
+      imageDataUrl: ''
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // Initialization
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSavedCategories();
+      loadSavedSettings();
+      restoreButtonPositions();
+      initDragButtons();
+    });
+
+    // Categories
+    function loadSavedCategories() {
+      const saved = localStorage.getItem(STORAGE_KEYS.CATS);
+      appState.categories = saved ? JSON.parse(saved) : [...DEFAULT_CATEGORIES];
+      renderCategories();
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('categoryList');
+      container.innerHTML = appState.categories.map(cat => {
+        const checked = appState.selectedCatIds.includes(cat.id) ? 'checked' : '';
+        return `
+          <label class="cat-item">
+            <input type="checkbox" value="${cat.id}" ${checked} onchange="toggleCategory(${cat.id}, this.checked)">
+            <span>${cat.name}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleCategory(id, isChecked) {
+      if (isChecked) {
+        if (!appState.selectedCatIds.includes(id)) appState.selectedCatIds.push(id);
+      } else {
+        appState.selectedCatIds = appState.selectedCatIds.filter(x => x !== id);
+      }
+    }
+
+    function addNewCategory() {
+      const input = document.getElementById('newCatInput');
+      const name = input.value.trim();
+      if (!name) return;
+      const newId = Date.now();
+      appState.categories.push({ id: newId, name });
+      appState.selectedCatIds.push(newId);
+      localStorage.setItem(STORAGE_KEYS.CATS, JSON.stringify(appState.categories));
+      input.value = '';
+      renderCategories();
+      showToast('Đã thêm danh mục: ' + name);
+    }
+
+    // Tags
+    function addProductTag() {
+      const input = document.getElementById('tagInput');
+      const parts = input.value.split(',').map(s => s.trim()).filter(Boolean);
+      parts.forEach(tag => {
+        if (!appState.tags.includes(tag)) appState.tags.push(tag);
+      });
+      input.value = '';
+      renderTags();
+    }
+
+    function removeProductTag(index) {
+      appState.tags.splice(index, 1);
+      renderTags();
+    }
+
+    function renderTags() {
+      const box = document.getElementById('tagChips');
+      box.innerHTML = appState.tags.map((t, i) => `
+        <span class="tag-chip">${t} <button type="button" onclick="removeProductTag(${i})">&times;</button></span>
+      `).join('');
+    }
+
+    // Product Tabs
+    function switchProductTab(tabKey, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + tabKey).classList.add('active');
+    }
+
+    // Image Handling
+    function handleLocalImageSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        appState.imageDataUrl = ev.target.result;
+        document.getElementById('prodImageUrl').value = '';
+        updateImagePreview(ev.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewImageUrl(url) {
+      appState.imageDataUrl = '';
+      updateImagePreview(url.trim());
+    }
+
+    function updateImagePreview(src) {
+      const img = document.getElementById('prodImagePreview');
+      const ph = document.getElementById('prodImagePlaceholder');
+      if (src) {
+        img.src = src;
+        img.style.display = 'block';
+        ph.style.display = 'none';
+      } else {
+        img.src = '';
+        img.style.display = 'none';
+        ph.style.display = 'inline';
+      }
+    }
+
+    function clearProductImage() {
+      appState.imageDataUrl = '';
+      document.getElementById('prodImageUrl').value = '';
+      document.getElementById('prodImageFile').value = '';
+      updateImagePreview('');
+    }
+
+    function insertBlockTemplate() {
+      const tpl = `<h3>Thông số kỹ thuật chi tiết</h3>
+<ul>
+  <li><strong>Loại cell / linh kiện:</strong> </li>
+  <li><strong>Điện áp danh định:</strong> 3.7V (Sạc đầy 4.2V)</li>
+  <li><strong>Dung lượng thực tế:</strong> </li>
+  <li><strong>Nội trở (IR):</strong> &le; m&Omega;</li>
+  <li><strong>Dòng xả liên tục:</strong> </li>
+  <li><strong>Bảo hành:</strong> Linh Kiện Pin Tháp Mười - 0937915712</li>
+</ul>`;
+      const descEl = document.getElementById('prodDesc');
+      descEl.value = descEl.value ? descEl.value + '\n\n' + tpl : tpl;
+      showToast('Đã chèn khung thông số kỹ thuật');
+    }
+
+    function scrollToSidebar() {
+      document.getElementById('sidebarColumn').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Settings Modal & UI Customization
+    function openSettingsModal(tab) {
+      switchSettingsTab(tab || 'ui');
+      openModal('settingsModal');
+    }
+
+    function switchSettingsTab(tab) {
+      const isUi = tab === 'ui';
+      document.getElementById('stab-ui').classList.toggle('active', isUi);
+      document.getElementById('stab-api').classList.toggle('active', !isUi);
+      document.getElementById('spanel-ui').style.display = isUi ? 'block' : 'none';
+      document.getElementById('spanel-api').style.display = isUi ? 'none' : 'block';
+      document.getElementById('btnTestConn').style.display = isUi ? 'none' : 'inline-block';
+    }
+
+    function handleHeaderBgUpload(e) {
+      if (document.getElementById('lockBgCheck').checked) {
+        showToast('Hình nền đang được khóa!');
+        return;
+      }
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById('headerBgUrl').value = ev.target.result;
+        applyUiSettings();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetHeaderBg() {
+      if (document.getElementById('lockBgCheck').checked) {
+        showToast('Hình nền đang được khóa!');
+        return;
+      }
+      document.getElementById('headerBgUrl').value = '';
+      document.getElementById('headerBgFile').value = '';
+      applyUiSettings();
+    }
+
+    function setBgPos(x, y) {
+      if (document.getElementById('lockBgCheck').checked) {
+        showToast('Hình nền đang được khóa!');
+        return;
+      }
+      document.getElementById('bgPosXRange').value = x;
+      document.getElementById('bgPosYRange').value = y;
+      applyUiSettings();
+    }
+
+    function setAccentTheme(color) {
+      if (document.getElementById('lockBgCheck').checked) {
+        showToast('Giao diện đang được khóa!');
+        return;
+      }
+      document.documentElement.style.setProperty('--btn-accent', color);
+      localStorage.setItem('lkptm_accent_color', color);
+    }
+
+    function toggleBgLock() {
+      const locked = document.getElementById('lockBgCheck').checked;
+      const wrapper = document.getElementById('bgControlsWrapper');
+      wrapper.style.opacity = locked ? '0.5' : '1';
+      wrapper.style.pointerEvents = locked ? 'none' : 'auto';
+    }
+
+    function toggleAdminDragMode() {
+      const enabled = document.getElementById('adminDragCheck').checked;
+      document.body.classList.toggle('admin-drag-mode', enabled);
+      if (enabled) {
+        showToast('Chế độ Admin: Chạm và kéo các nút trên thanh tiêu đề');
+      }
+    }
+
+    function applyUiSettings() {
+      const header = document.getElementById('editorHeader');
+      const lockHeader = document.getElementById('lockHeaderCheck').checked;
+      const bgUrl = document.getElementById('headerBgUrl').value.trim();
+      const h = document.getElementById('hdrHeightRange').value;
+      const posX = document.getElementById('bgPosXRange').value;
+      const posY = document.getElementById('bgPosYRange').value;
+
+      document.getElementById('hdrHeightVal').textContent = h;
+      document.getElementById('bgPosXVal').textContent = posX;
+      document.getElementById('bgPosYVal').textContent = posY;
+
+      header.classList.toggle('unlocked-position', !lockHeader);
+      document.documentElement.style.setProperty('--header-h', h + 'px');
+      header.style.backgroundPosition = `${posX}% ${posY}%`;
+
+      if (bgUrl) {
+        header.style.backgroundImage = `url("${bgUrl}")`;
+        header.classList.add('has-bg');
+      } else {
+        header.style.backgroundImage = 'none';
+        header.classList.remove('has-bg');
+      }
+    }
+
+    function saveAllSettings() {
+      const uiCfg = {
+        lockHeader: document.getElementById('lockHeaderCheck').checked,
+        lockBg: document.getElementById('lockBgCheck').checked,
+        bgUrl: document.getElementById('headerBgUrl').value.trim(),
+        height: document.getElementById('hdrHeightRange').value,
+        posX: document.getElementById('bgPosXRange').value,
+        posY: document.getElementById('bgPosYRange').value,
+        accent: getComputedStyle(document.documentElement).getPropertyValue('--btn-accent').trim()
+      };
+      localStorage.setItem(STORAGE_KEYS.UI, JSON.stringify(uiCfg));
+
+      const apiCfg = {
+        url: document.getElementById('wooUrl').value.trim().replace(/\/$/, ''),
+        ck: document.getElementById('wooCk').value.trim(),
+        cs: document.getElementById('wooCs').value.trim(),
+        useProxy: document.getElementById('useCorsProxy').checked
+      };
+      localStorage.setItem(STORAGE_KEYS.API, JSON.stringify(apiCfg));
+
+      applyUiSettings();
+      closeModal('settingsModal');
+      showToast('Đã lưu cài đặt thành công!');
+    }
+
+    function loadSavedSettings() {
+      const uiRaw = localStorage.getItem(STORAGE_KEYS.UI);
+      if (uiRaw) {
+        try {
+          const ui = JSON.parse(uiRaw);
+          document.getElementById('lockHeaderCheck').checked = ui.lockHeader !== false;
+          document.getElementById('lockBgCheck').checked = !!ui.lockBg;
+          document.getElementById('headerBgUrl').value = ui.bgUrl || '';
+          document.getElementById('hdrHeightRange').value = ui.height || 140;
+          document.getElementById('bgPosXRange').value = ui.posX || 50;
+          document.getElementById('bgPosYRange').value = ui.posY || 50;
+          if (ui.accent) document.documentElement.style.setProperty('--btn-accent', ui.accent);
+          toggleBgLock();
+          applyUiSettings();
+        } catch (e) {}
+      }
+
+      const apiRaw = localStorage.getItem(STORAGE_KEYS.API);
+      if (apiRaw) {
+        try {
+          const api = JSON.parse(apiRaw);
+          if (api.url) document.getElementById('wooUrl').value = api.url;
+          if (api.ck) document.getElementById('wooCk').value = api.ck;
+          if (api.cs) document.getElementById('wooCs').value = api.cs;
+          document.getElementById('useCorsProxy').checked = api.useProxy !== false;
+          if (api.ck && api.cs) {
+            document.getElementById('connDot').classList.add('online');
+            document.getElementById('connLabel').textContent = 'Đã lưu API';
+          }
+        } catch (e) {}
+      }
+    }
+
+    // Admin Drag-and-Drop Button Positioning
+    function initDragButtons() {
+      const buttons = document.querySelectorAll('.draggable-btn');
+      buttons.forEach(btn => {
+        let startX = 0, startY = 0, origX = 0, origY = 0, dragging = false;
+
+        const onStart = (clientX, clientY) => {
+          if (!document.body.classList.contains('admin-drag-mode')) return;
+          dragging = true;
+          const style = window.getComputedStyle(btn);
+          const matrix = new DOMMatrixReadOnly(style.transform);
+          origX = matrix.m41;
+          origY = matrix.m42;
+          startX = clientX;
+          startY = clientY;
+        };
+
+        const onMove = (clientX, clientY) => {
+          if (!dragging) return;
+          const dx = origX + (clientX - startX);
+          const dy = origY + (clientY - startY);
+          btn.style.transform = `translate(${dx}px, ${dy}px)`;
+        };
+
+        const onEnd = () => {
+          if (!dragging) return;
+          dragging = false;
+          saveButtonPositions();
+        };
+
+        btn.addEventListener('mousedown', e => {
+          if (document.body.classList.contains('admin-drag-mode')) {
+            e.preventDefault();
+            onStart(e.clientX, e.clientY);
+          }
+        });
+        window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', onEnd);
+
+        btn.addEventListener('touchstart', e => {
+          if (document.body.classList.contains('admin-drag-mode')) {
+            const t = e.touches[0];
+            onStart(t.clientX, t.clientY);
+          }
+        }, { passive: true });
+        btn.addEventListener('touchmove', e => {
+          if (dragging) {
+            e.preventDefault();
+            const t = e.touches[0];
+            onMove(t.clientX, t.clientY);
+          }
+        }, { passive: false });
+        btn.addEventListener('touchend', onEnd);
+      });
+    }
+
+    function saveButtonPositions() {
+      const pos = {};
+      document.querySelectorAll('.draggable-btn').forEach(btn => {
+        pos[btn.dataset.btnId] = btn.style.transform || '';
+      });
+      localStorage.setItem(STORAGE_KEYS.BTN_POS, JSON.stringify(pos));
+    }
+
+    function restoreButtonPositions() {
+      const raw = localStorage.getItem(STORAGE_KEYS.BTN_POS);
+      if (!raw) return;
+      try {
+        const pos = JSON.parse(raw);
+        document.querySelectorAll('.draggable-btn').forEach(btn => {
+          if (pos[btn.dataset.btnId]) btn.style.transform = pos[btn.dataset.btnId];
+        });
+      } catch (e) {}
+    }
+
+    function resetButtonPositions() {
+      document.querySelectorAll('.draggable-btn').forEach(btn => {
+        btn.style.transform = '';
+      });
+      localStorage.removeItem(STORAGE_KEYS.BTN_POS);
+      showToast('Đã đặt lại vị trí các nút về mặc định');
+    }
+
+    // WooCommerce REST API Client (Single Clean Implementation)
+    async function wooApiRequest(endpoint, method = 'GET', body = null) {
+      const baseUrl = document.getElementById('wooUrl').value.trim().replace(/\/$/, '');
+      const ck = document.getElementById('wooCk').value.trim();
+      const cs = document.getElementById('wooCs').value.trim();
+      const useProxy = document.getElementById('useCorsProxy').checked;
+
+      if (!baseUrl || !ck || !cs) {
+        throw new Error('Vui lòng nhập đầy đủ URL, Consumer Key và Consumer Secret.');
+      }
+
+      const sep = endpoint.includes('?') ? '&' : '?';
+      const targetUrl = `${baseUrl}/wp-json/wc/v3/${endpoint}${sep}consumer_key=${encodeURIComponent(ck)}&consumer_secret=${encodeURIComponent(cs)}`;
+
+      const options = { method };
+      if (body && method !== 'GET') {
+        options.headers = { 'Content-Type': 'application/json' };
+        options.body = JSON.stringify(body);
+      }
+
+      try {
+        const res = await fetch(targetUrl, options);
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
+        }
+        return await res.json();
+      } catch (directErr) {
+        if (!useProxy || method !== 'GET') {
+          throw new Error('Bị chặn CORS từ trình duyệt (Failed to fetch). Hãy bật plugin WP CORS trên WordPress hoặc chạy file HTML này trực tiếp trên trình duyệt.');
+        }
+        const proxies = [
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+          `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`
+        ];
+        for (const proxyUrl of proxies) {
+          try {
+            const pRes = await fetch(proxyUrl);
+            if (pRes.ok) return await pRes.json();
+          } catch (e) {}
+        }
+        throw new Error('Kết nối thất bại qua cả Proxy. Kiểm tra lại URL website hoặc khóa REST API.');
+      }
+    }
+
+    async function testWooConnection() {
+      const box = document.getElementById('apiStatusBox');
+      box.style.display = 'block';
+      box.className = 'alert-box alert-info';
+      box.textContent = 'Đang kiểm tra kết nối tới WooCommerce...';
+
+      try {
+        const data = await wooApiRequest('products?per_page=1');
+        box.className = 'alert-box alert-info';
+        box.textContent = `Kết nối thành công! Đã nhận phản hồi từ ${document.getElementById('wooUrl').value}.`;
+        document.getElementById('connDot').classList.add('online');
+        document.getElementById('connLabel').textContent = 'Đã kết nối';
+      } catch (err) {
+        box.className = 'alert-box alert-error';
+        box.textContent = 'Kết nối thất bại: ' + err.message;
+      }
+    }
+
+    async function syncCategoriesFromWoo() {
+      try {
+        showToast('Đang đồng bộ danh mục...');
+        const cats = await wooApiRequest('products/categories?per_page=50');
+        if (Array.isArray(cats) && cats.length) {
+          appState.categories = cats.map(c => ({ id: c.id, name: c.name }));
+          localStorage.setItem(STORAGE_KEYS.CATS, JSON.stringify(appState.categories));
+          renderCategories();
+          showToast(`Đã đồng bộ ${cats.length} danh mục từ web!`);
+        }
+      } catch (err) {
+        showToast('Lỗi đồng bộ: ' + err.message);
+      }
+    }
+
+    async function fetchWooProducts() {
+      const container = document.getElementById('wooProductsContainer');
+      const kw = document.getElementById('searchWooInput').value.trim();
+      container.innerHTML = '<p style="color:#50575e;">Đang tải danh sách sản phẩm...</p>';
+      try {
+        const query = kw ? `products?per_page=20&search=${encodeURIComponent(kw)}` : 'products?per_page=20';
+        const products = await wooApiRequest(query);
+        if (!products.length) {
+          container.innerHTML = '<p>Không tìm thấy sản phẩm nào.</p>';
+          return;
+        }
+        container.innerHTML = products.map(p => `
+          <div class="list-item-card">
+            <div>
+              <strong>${p.name}</strong>
+              <div style="font-size:12px; color:#50575e;">ID: #${p.id} | Giá: ${p.price || 0}đ | SKU: ${p.sku || 'N/A'}</div>
+            </div>
+            <button type="button" class="btn-secondary" style="padding:5px 10px;" onclick='loadProductIntoEditor(${JSON.stringify(p).replace(/'/g, "&#39;")})'>Sửa</button>
+          </div>
+        `).join('');
+      } catch (err) {
+        container.innerHTML = `<div class="alert-box alert-error">${err.message}</div>`;
+      }
+    }
+
+    function loadProductIntoEditor(p) {
+      document.getElementById('editingProductId').value = p.id || '';
+      document.getElementById('prodName').value = p.name || '';
+      document.getElementById('prodDesc').value = p.description || '';
+      document.getElementById('prodShortDesc').value = p.short_description || '';
+      document.getElementById('regularPrice').value = p.regular_price || '';
+      document.getElementById('salePrice').value = p.sale_price || '';
+      document.getElementById('prodSku').value = p.sku || '';
+      document.getElementById('stockQty').value = p.stock_quantity ?? 100;
+      if (p.images && p.images[0]) {
+        document.getElementById('prodImageUrl').value = p.images[0].src;
+        updateImagePreview(p.images[0].src);
+      }
+      closeModal('productsModal');
+      showToast('Đã nạp sản phẩm #' + p.id + ' vào trình soạn thảo');
+    }
+
+    function collectProductPayload() {
+      const imgUrl = document.getElementById('prodImageUrl').value.trim();
+      const attrName = document.getElementById('attrName').value.trim();
+      const attrVals = document.getElementById('attrValues').value.split('|').map(s => s.trim()).filter(Boolean);
+
+      const payload = {
+        name: document.getElementById('prodName').value.trim() || 'Sản phẩm mới',
+        type: document.getElementById('prodType').value,
+        regular_price: document.getElementById('regularPrice').value.trim(),
+        sale_price: document.getElementById('salePrice').value.trim(),
+        description: document.getElementById('prodDesc').value,
+        short_description: document.getElementById('prodShortDesc').value,
+        sku: document.getElementById('prodSku').value.trim(),
+        manage_stock: document.getElementById('manageStock').checked,
+        stock_quantity: parseInt(document.getElementById('stockQty').value || '0', 10),
+        stock_status: document.getElementById('stockStatus').value,
+        weight: document.getElementById('prodWeight').value.trim(),
+        dimensions: {
+          length: document.getElementById('dimLength').value.trim(),
+          width: document.getElementById('dimWidth').value.trim(),
+          height: document.getElementById('dimHeight').value.trim()
+        },
+        categories: appState.selectedCatIds.map(id => ({ id })),
+        tags: appState.tags.map(name => ({ name }))
+      };
+
+      if (imgUrl && imgUrl.startsWith('http')) {
+        payload.images = [{ src: imgUrl }];
+      }
+
+      if (attrName && attrVals.length) {
+        payload.attributes = [{
+          name: attrName,
+          visible: true,
+          variation: true,
+          options: attrVals
+        }];
+      }
+
+      return payload;
+    }
+
+    async function publishProductToWoo() {
+      const payload = collectProductPayload();
+      const editId = document.getElementById('editingProductId').value;
+      try {
+        showToast(editId ? 'Đang cập nhật sản phẩm...' : 'Đang đăng sản phẩm lên web...');
+        const endpoint = editId ? `products/${editId}` : 'products';
+        const method = editId ? 'PUT' : 'POST';
+        const res = await wooApiRequest(endpoint, method, payload);
+        document.getElementById('editingProductId').value = res.id;
+        showToast(`Thành công! Sản phẩm #${res.id} đã lên web.`);
+      } catch (err) {
+        saveLocalDraft();
+        showToast('Chưa đẩy được lên API (đã tự lưu bản nháp offline).');
+      }
+    }
+
+    // Offline Drafts
+    function saveLocalDraft() {
+      const drafts = JSON.parse(localStorage.getItem(STORAGE_KEYS.DRAFTS) || '[]');
+      const data = collectProductPayload();
+      drafts.unshift({
+        draftId: Date.now(),
+        savedAt: new Date().toLocaleString('vi-VN'),
+        data
+      });
+      localStorage.setItem(STORAGE_KEYS.DRAFTS, JSON.stringify(drafts.slice(0, 30)));
+      showToast('Đã lưu bản nháp vào bộ nhớ máy!');
+    }
+
+    function openDraftsModal() {
+      const drafts = JSON.parse(localStorage.getItem(STORAGE_KEYS.DRAFTS) || '[]');
+      const box = document.getElementById('draftsListContainer');
+      if (!drafts.length) {
+        box.innerHTML = '<p style="color:#50575e;">Chưa có bản nháp nào được lưu.</p>';
+      } else {
+        box.innerHTML = drafts.map((d, idx) => `
+          <div class="list-item-card">
+            <div>
+              <strong>${d.data.name}</strong>
+              <div style="font-size:12px; color:#50575e;">Lưu lúc: ${d.savedAt} | Giá: ${d.data.regular_price || 0}đ</div>
+            </div>
+            <div style="display:flex; gap:5px;">
+              <button type="button" class="btn-primary" style="padding:5px 9px;" onclick="restoreDraft(${idx})">Mở</button>
+              <button type="button" class="mini-chip" onclick="deleteDraft(${idx})">&times;</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      openModal('draftsModal');
+    }
+
+    function restoreDraft(idx) {
+      const drafts = JSON.parse(localStorage.getItem(STORAGE_KEYS.DRAFTS) || '[]');
+      const d = drafts[idx];
+      if (!d) return;
+      loadProductIntoEditor(d.data);
+      closeModal('draftsModal');
+    }
+
+    function deleteDraft(idx) {
+      const drafts = JSON.parse(localStorage.getItem(STORAGE_KEYS.DRAFTS) || '[]');
+      drafts.splice(idx, 1);
+      localStorage.setItem(STORAGE_KEYS.DRAFTS, JSON.stringify(drafts));
+      openDraftsModal();
+    }
+
+    function resetNewProduct() {
+      document.getElementById('editingProductId').value = '';
+      document.getElementById('prodName').value = '';
+      document.getElementById('prodDesc').value = '';
+      document.getElementById('prodShortDesc').value = '';
+      document.getElementById('regularPrice').value = '';
+      document.getElementById('salePrice').value = '';
+      document.getElementById('prodSku').value = '';
+      clearProductImage();
+      appState.tags = [];
+      renderTags();
+      showToast('Đã tạo trang soạn sản phẩm mới');
+    }
+
+    // Export Features
+    function openExportModal() {
+      openModal('exportModal');
+    }
+
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportProductCSV() {
+      const p = collectProductPayload();
+      const headers = ['Type', 'SKU', 'Name', 'Published', 'Short description', 'Description', 'In stock?', 'Stock', 'Regular price', 'Sale price', 'Images'];
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const row = [
+        p.type,
+        p.sku,
+        p.name,
+        1,
+        p.short_description,
+        p.description,
+        p.stock_status === 'instock' ? 1 : 0,
+        p.stock_quantity,
+        p.regular_price,
+        p.sale_price,
+        (p.images && p.images[0]) ? p.images[0].src : ''
+      ].map(esc).join(',');
+
+      const csv = '\uFEFF' + headers.join(',') + '\n' + row;
+      triggerDownload(`san-pham-woo-${Date.now()}.csv`, csv, 'text/csv;charset=utf-8;');
+      showToast('Đã xuất file CSV chuẩn WooCommerce!');
+    }
+
+    function exportProductJSON() {
+      const p = collectProductPayload();
+      triggerDownload(`san-pham-${Date.now()}.json`, JSON.stringify(p, null, 2), 'application/json');
+      showToast('Đã xuất file JSON!');
+    }
+
+    function downloadStandaloneHTML() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      triggerDownload('linhkienpinthapmuoi-woo-editor.html', htmlContent, 'text/html;charset=utf-8');
+      showToast('Đã tải file ứng dụng HTML về máy!');
+    }
+  </script>
+</body>
+</html>
